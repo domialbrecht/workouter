@@ -1,14 +1,14 @@
-import { sveltekit } from '@sveltejs/kit/vite';
-import tailwindcss from '@tailwindcss/vite';
-import { defineConfig } from 'vite';
+import {sveltekit} from '@sveltejs/kit/vite'
+import tailwindcss from '@tailwindcss/vite'
+import {defineConfig} from 'vite'
 
 export default defineConfig({
-	plugins: [tailwindcss(), sveltekit()],
-	test: {
-		include: ['src/**/*.test.ts'],
-		environment: 'jsdom',
-		alias: {
-			$lib: '/src/lib'
-		}
-	}
-});
+    plugins: [tailwindcss(), sveltekit()],
+    test: {
+        include: ['src/**/*.test.ts'],
+        environment: 'jsdom',
+        alias: {
+            $lib: '/src/lib',
+        },
+    },
+})
