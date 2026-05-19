@@ -13,7 +13,7 @@
 
     let {block, selected = false, index, onclick}: Props = $props()
 
-    const zoneHexColors: Record<number, string> = {
+    const zoneColors: Record<number, string> = {
         1: 'var(--color-zone-1)',
         2: 'var(--color-zone-2)',
         3: 'var(--color-zone-3)',
@@ -42,7 +42,7 @@
                 pct = 0.7
                 break
         }
-        return zoneHexColors[powerToZone(pct)] || zoneHexColors[2]
+        return zoneColors[powerToZone(pct)] || zoneColors[2]
     }
 
     function getBlockInfo(block: Block): string {
@@ -52,32 +52,70 @@
             case 'ramp':
                 return `${pctDisplay(block.fromPct)} → ${pctDisplay(block.toPct)}`
             case 'intervals':
-                return `${block.repeats}× ${pctDisplay(block.onPct)}/${pctDisplay(block.offPct)}`
+                return `${block.repeats}× ${pctDisplay(block.onPct)} / ${pctDisplay(block.offPct)}`
             case 'free':
-                return 'Free'
+                return 'Free ride'
             case 'hr':
                 return `HR ${pctDisplay(block.hrPct)}`
         }
+    }
+
+    function getSubInfo(block: Block): string | null {
+        if (block.kind === 'intervals') {
+            return `${formatDuration(block.onSec)} on · ${formatDuration(block.offSec)} off`
+        }
+        return null
     }
 </script>
 
 <button
     type="button"
-    class="relative flex flex-col items-center justify-center px-3 py-2 rounded-lg border-2 min-w-[80px] transition-all text-xs font-medium text-white
-		{selected
-        ? 'border-primary ring-2 ring-primary/30 shadow-md scale-105'
-        : 'border-transparent hover:border-white/20'}"
-    style="background-color: {getZoneColor(block)}"
+    class="group relative flex flex-col min-w-24 max-w-35 rounded-xl border-2 transition-all duration-150 overflow-hidden text-left
+        {selected
+        ? 'border-white shadow-xl scale-[1.06] ring-4 ring-black/25'
+        : 'border-transparent hover:border-white/30 hover:scale-[1.02]'}"
+    style="background: linear-gradient(160deg, color-mix(in oklch, {getZoneColor(
+        block,
+    )} 90%, white 10%) 0%, {getZoneColor(block)} 100%)"
     {onclick}
 >
-    <span class="absolute top-0.5 left-1.5 text-[9px] opacity-70 font-mono"
+    <!-- Index badge -->
+    <span
+        class="absolute top-1.5 left-2 text-[9px] font-mono text-white/50 leading-none"
         >{index + 1}</span
     >
-    <span class="font-semibold text-[11px] leading-tight"
-        >{blockLabel(block.kind)}</span
-    >
-    <span class="text-[10px] opacity-90">{getBlockInfo(block)}</span>
-    <span class="text-[10px] opacity-70 mt-0.5"
-        >{formatDuration(getBlockDuration(block))}</span
-    >
+
+    <!-- Cadence badge (top-right) -->
+    {#if block.cadence}
+        <span
+            class="absolute top-1.5 right-2 text-[9px] font-medium text-white/70 leading-none"
+            >{block.cadence} rpm</span
+        >
+    {/if}
+
+    <div class="px-3 pt-5 pb-3 space-y-0.5">
+        <!-- Block type label -->
+        <p
+            class="text-[11px] font-semibold text-white/70 uppercase tracking-wide leading-none"
+        >
+            {blockLabel(block.kind)}
+        </p>
+
+        <!-- Main power / hr info -->
+        <p class="text-sm font-bold text-white leading-snug">
+            {getBlockInfo(block)}
+        </p>
+
+        <!-- Sub info (interval on/off) -->
+        {#if getSubInfo(block)}
+            <p class="text-[10px] text-white/65 leading-none">
+                {getSubInfo(block)}
+            </p>
+        {/if}
+
+        <!-- Duration -->
+        <p class="text-[11px] text-white/60 pt-1 leading-none">
+            {formatDuration(getBlockDuration(block))}
+        </p>
+    </div>
 </button>

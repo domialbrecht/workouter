@@ -46,7 +46,9 @@
         aria-modal="true"
         aria-label="Settings"
         tabindex="-1"
-        onclick={onclose}
+        onmousedown={e => {
+            if (e.target === e.currentTarget) onclose()
+        }}
         onkeydown={e => {
             if (e.key === 'Escape') onclose()
         }}
@@ -54,7 +56,6 @@
         <div
             class="bg-popover text-popover-foreground border border-border rounded-xl shadow-xl max-w-sm w-full p-6"
             role="presentation"
-            onclick={e => e.stopPropagation()}
             onkeydown={e => {
                 if (e.key === 'Enter') save()
             }}

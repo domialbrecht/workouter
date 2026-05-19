@@ -4,6 +4,8 @@
     import type {Block} from '$lib/types/workout'
     import {formatDuration, parseDuration, pctDisplay} from '$lib/utils'
     import {getBlockDuration} from '$lib/types/workout'
+    import ZonePowerInput from './ZonePowerInput.svelte'
+    import HrPicker from './HrPicker.svelte'
 
     let block = $derived(editor.selectedBlock)
 
@@ -33,6 +35,14 @@
         const val = parseInt(input.value)
         if (!isNaN(val) && val >= min && val <= max) {
             updateField(field, val)
+        }
+    }
+
+    function handleIntervalDurationInput(field: string, e: Event) {
+        const input = e.target as HTMLInputElement
+        const sec = parseDuration(input.value)
+        if (sec !== null && sec >= 5) {
+            updateField(field, sec)
         }
     }
 </script>
@@ -90,55 +100,46 @@
         </label>
 
         {#if block.kind === 'steady'}
-            <label class="block mb-3">
+            <div class="mb-3">
                 <span class="text-xs font-medium text-muted-foreground"
-                    >Power (% FTP)</span
+                    >Power</span
                 >
-                <input
-                    type="number"
-                    class="mt-1 w-full px-3 py-1.5 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={Math.round(block.powerPct * 100)}
-                    min="20"
-                    max="200"
-                    onchange={e => handleNumberInput('powerPct', e, 0.2, 2)}
-                />
-                {#if athlete.profile.ftpWatts}
-                    <span
-                        class="text-[10px] text-muted-foreground mt-0.5 block"
-                    >
-                        = {Math.round(
-                            block.powerPct * athlete.profile.ftpWatts,
-                        )}W
-                    </span>
-                {/if}
-            </label>
+                <div class="mt-1">
+                    <ZonePowerInput
+                        label="Power"
+                        pct={block.powerPct}
+                        ftpWatts={athlete.profile.ftpWatts || undefined}
+                        onchange={v => updateField('powerPct', v)}
+                    />
+                </div>
+            </div>
         {:else if block.kind === 'ramp'}
-            <label class="block mb-3">
+            <div class="mb-3">
                 <span class="text-xs font-medium text-muted-foreground"
-                    >From (% FTP)</span
+                    >From Power</span
                 >
-                <input
-                    type="number"
-                    class="mt-1 w-full px-3 py-1.5 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={Math.round(block.fromPct * 100)}
-                    min="20"
-                    max="200"
-                    onchange={e => handleNumberInput('fromPct', e, 0.2, 2)}
-                />
-            </label>
-            <label class="block mb-3">
+                <div class="mt-1">
+                    <ZonePowerInput
+                        label="From Power"
+                        pct={block.fromPct}
+                        ftpWatts={athlete.profile.ftpWatts || undefined}
+                        onchange={v => updateField('fromPct', v)}
+                    />
+                </div>
+            </div>
+            <div class="mb-3">
                 <span class="text-xs font-medium text-muted-foreground"
-                    >To (% FTP)</span
+                    >To Power</span
                 >
-                <input
-                    type="number"
-                    class="mt-1 w-full px-3 py-1.5 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={Math.round(block.toPct * 100)}
-                    min="20"
-                    max="200"
-                    onchange={e => handleNumberInput('toPct', e, 0.2, 2)}
-                />
-            </label>
+                <div class="mt-1">
+                    <ZonePowerInput
+                        label="To Power"
+                        pct={block.toPct}
+                        ftpWatts={athlete.profile.ftpWatts || undefined}
+                        onchange={v => updateField('toPct', v)}
+                    />
+                </div>
+            </div>
         {:else if block.kind === 'intervals'}
             <label class="block mb-3">
                 <span class="text-xs font-medium text-muted-foreground"
@@ -155,100 +156,78 @@
             </label>
             <label class="block mb-3">
                 <span class="text-xs font-medium text-muted-foreground"
-                    >On Duration (sec)</span
+                    >On Duration</span
                 >
                 <input
-                    type="number"
+                    type="text"
                     class="mt-1 w-full px-3 py-1.5 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={block.onSec}
-                    min="5"
-                    max="3600"
-                    onchange={e => handleIntInput('onSec', e, 5, 3600)}
+                    value={formatDuration(block.onSec)}
+                    onchange={e => handleIntervalDurationInput('onSec', e)}
                 />
+                <span class="text-[10px] text-muted-foreground mt-0.5 block"
+                    >Format: mm:ss</span
+                >
             </label>
             <label class="block mb-3">
                 <span class="text-xs font-medium text-muted-foreground"
-                    >Off Duration (sec)</span
+                    >Off Duration</span
                 >
                 <input
-                    type="number"
+                    type="text"
                     class="mt-1 w-full px-3 py-1.5 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={block.offSec}
-                    min="5"
-                    max="3600"
-                    onchange={e => handleIntInput('offSec', e, 5, 3600)}
+                    value={formatDuration(block.offSec)}
+                    onchange={e => handleIntervalDurationInput('offSec', e)}
                 />
+                <span class="text-[10px] text-muted-foreground mt-0.5 block"
+                    >Format: mm:ss</span
+                >
             </label>
-            <label class="block mb-3">
+            <div class="mb-3">
                 <span class="text-xs font-medium text-muted-foreground"
-                    >On Power (% FTP)</span
+                    >On Power</span
                 >
-                <input
-                    type="number"
-                    class="mt-1 w-full px-3 py-1.5 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={Math.round(block.onPct * 100)}
-                    min="20"
-                    max="200"
-                    onchange={e => handleNumberInput('onPct', e, 0.2, 2)}
-                />
-            </label>
-            <label class="block mb-3">
+                <div class="mt-1">
+                    <ZonePowerInput
+                        label="On Power"
+                        pct={block.onPct}
+                        ftpWatts={athlete.profile.ftpWatts || undefined}
+                        onchange={v => updateField('onPct', v)}
+                    />
+                </div>
+            </div>
+            <div class="mb-3">
                 <span class="text-xs font-medium text-muted-foreground"
-                    >Off Power (% FTP)</span
+                    >Off Power</span
                 >
-                <input
-                    type="number"
-                    class="mt-1 w-full px-3 py-1.5 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={Math.round(block.offPct * 100)}
-                    min="20"
-                    max="200"
-                    onchange={e => handleNumberInput('offPct', e, 0.2, 2)}
-                />
-            </label>
+                <div class="mt-1">
+                    <ZonePowerInput
+                        label="Off Power"
+                        pct={block.offPct}
+                        ftpWatts={athlete.profile.ftpWatts || undefined}
+                        onchange={v => updateField('offPct', v)}
+                    />
+                </div>
+            </div>
         {:else if block.kind === 'hr'}
-            <label class="block mb-3">
+            <div class="mb-3">
                 <span class="text-xs font-medium text-muted-foreground"
-                    >Target Type</span
+                    >HR Target</span
                 >
-                <select
-                    class="mt-1 w-full px-3 py-1.5 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={block.targetType}
-                    onchange={e =>
-                        updateField(
-                            'targetType',
-                            (e.target as HTMLSelectElement).value,
-                        )}
-                >
-                    <option value="pctMax">% Max HR</option>
-                    <option value="pctLthr">% LTHR</option>
-                </select>
-            </label>
-            <label class="block mb-3">
-                <span class="text-xs font-medium text-muted-foreground"
-                    >HR Target (%)</span
-                >
-                <input
-                    type="number"
-                    class="mt-1 w-full px-3 py-1.5 text-sm bg-background border border-input rounded-md focus:outline-none focus:ring-2 focus:ring-ring"
-                    value={Math.round(block.hrPct * 100)}
-                    min="50"
-                    max="100"
-                    onchange={e => handleNumberInput('hrPct', e, 0.5, 1.0)}
-                />
-                {#if block.targetType === 'pctMax' && athlete.profile.hrMax}
-                    <span
-                        class="text-[10px] text-muted-foreground mt-0.5 block"
-                    >
-                        = {Math.round(block.hrPct * athlete.profile.hrMax)} bpm
-                    </span>
-                {:else if block.targetType === 'pctLthr' && athlete.profile.lthr}
-                    <span
-                        class="text-[10px] text-muted-foreground mt-0.5 block"
-                    >
-                        = {Math.round(block.hrPct * athlete.profile.lthr)} bpm
-                    </span>
-                {/if}
-            </label>
+                <div class="mt-1">
+                    <HrPicker
+                        hrPct={block.hrPct}
+                        targetType={block.targetType}
+                        hrMax={athlete.profile.hrMax || undefined}
+                        lthr={athlete.profile.lthr || undefined}
+                        onchange={(pct, type) => {
+                            editor.updateBlock(block.id, {
+                                hrPct: pct,
+                                targetType: type,
+                            } as any)
+                        }}
+                    />
+                </div>
+            </div>
         {/if}
 
         <!-- Action buttons -->

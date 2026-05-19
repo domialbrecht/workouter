@@ -146,78 +146,83 @@
         </div>
     </div>
 
-    <svg
-        viewBox="0 0 {WIDTH} {HEIGHT}"
-        preserveAspectRatio="none"
-        class="w-full h-[200px]"
-        role="img"
-        aria-label="Workout power profile chart showing {editor.workout.blocks
-            .length} blocks over {totalDurLabel}"
-    >
-        <!-- Grid lines -->
+    <!-- Chart: wrapper is relative so HTML labels can overlay -->
+    <div class="relative">
+        <!-- Grid percent labels (HTML, no stretching) -->
         {#each [0.5, 0.75, 1.0, 1.2] as pct}
-            <line
-                x1="0"
-                y1={pctToY(pct)}
-                x2={WIDTH}
-                y2={pctToY(pct)}
-                stroke="currentColor"
-                stroke-opacity="0.1"
-                stroke-dasharray="4,4"
-                vector-effect="non-scaling-stroke"
-            />
-            <text
-                x="5"
-                y={pctToY(pct) - 3}
-                font-size="9"
-                fill="currentColor"
-                opacity="0.4">{Math.round(pct * 100)}%</text
+            {@const topPx = pctToY(pct) - 3}
+            <span
+                class="absolute left-1 text-[10px] text-foreground/40 leading-none pointer-events-none select-none"
+                style="top: {topPx}px">{Math.round(pct * 100)}%</span
             >
         {/each}
 
-        <!-- Baseline -->
-        <line
-            x1="0"
-            y1={HEIGHT - PADDING_BOTTOM}
-            x2={WIDTH}
-            y2={HEIGHT - PADDING_BOTTOM}
-            stroke="currentColor"
-            stroke-opacity="0.2"
-            vector-effect="non-scaling-stroke"
-        />
+        <svg
+            viewBox="0 0 {WIDTH} {HEIGHT}"
+            preserveAspectRatio="none"
+            class="w-full h-[200px]"
+            role="img"
+            aria-label="Workout power profile chart showing {editor.workout
+                .blocks.length} blocks over {totalDurLabel}"
+        >
+            <!-- Grid lines -->
+            {#each [0.5, 0.75, 1.0, 1.2] as pct}
+                <line
+                    x1="0"
+                    y1={pctToY(pct)}
+                    x2={WIDTH}
+                    y2={pctToY(pct)}
+                    stroke="currentColor"
+                    stroke-opacity="0.1"
+                    stroke-dasharray="4,4"
+                    vector-effect="non-scaling-stroke"
+                />
+            {/each}
 
-        <!-- Blocks -->
-        {#each segments as seg}
-            <path
-                d={seg.path}
-                fill={seg.fill}
-                opacity={seg.selected ? 1 : 0.75}
-                stroke={seg.selected ? 'var(--color-primary)' : 'none'}
-                stroke-width={seg.selected ? '0.3' : '0'}
-                class="cursor-pointer transition-opacity"
-                role="button"
-                tabindex="0"
-                onclick={() => {
-                    editor.selectedId = seg.block.id
-                }}
-                onkeydown={e => {
-                    if (e.key === 'Enter' || e.key === ' ')
-                        editor.selectedId = seg.block.id
-                }}
+            <!-- Baseline -->
+            <line
+                x1="0"
+                y1={HEIGHT - PADDING_BOTTOM}
+                x2={WIDTH}
+                y2={HEIGHT - PADDING_BOTTOM}
+                stroke="currentColor"
+                stroke-opacity="0.2"
+                vector-effect="non-scaling-stroke"
             />
-        {/each}
 
-        <!-- FTP line -->
-        <line
-            x1="0"
-            y1={pctToY(1.0)}
-            x2={WIDTH}
-            y2={pctToY(1.0)}
-            stroke="var(--color-primary)"
-            stroke-opacity="0.5"
-            stroke-width="1"
-            stroke-dasharray="4,4"
-            vector-effect="non-scaling-stroke"
-        />
-    </svg>
+            <!-- Blocks -->
+            {#each segments as seg}
+                <path
+                    d={seg.path}
+                    fill={seg.fill}
+                    opacity={seg.selected ? 1 : 0.75}
+                    stroke={seg.selected ? 'var(--color-primary)' : 'none'}
+                    stroke-width={seg.selected ? '0.3' : '0'}
+                    class="cursor-pointer transition-opacity"
+                    role="button"
+                    tabindex="0"
+                    onclick={() => {
+                        editor.selectedId = seg.block.id
+                    }}
+                    onkeydown={e => {
+                        if (e.key === 'Enter' || e.key === ' ')
+                            editor.selectedId = seg.block.id
+                    }}
+                />
+            {/each}
+
+            <!-- FTP line -->
+            <line
+                x1="0"
+                y1={pctToY(1.0)}
+                x2={WIDTH}
+                y2={pctToY(1.0)}
+                stroke="var(--color-primary)"
+                stroke-opacity="0.5"
+                stroke-width="1"
+                stroke-dasharray="4,4"
+                vector-effect="non-scaling-stroke"
+            />
+        </svg>
+    </div>
 </div>

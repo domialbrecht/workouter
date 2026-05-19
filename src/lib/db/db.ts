@@ -10,7 +10,11 @@ db.version(1).stores({
 })
 
 export async function saveWorkout(workout: Workout): Promise<void> {
-    await db.workouts.put({...workout, updatedAt: Date.now()})
+    // Deep-clone to strip Svelte Proxy wrappers before writing to IDB
+    const plain = JSON.parse(
+        JSON.stringify({...workout, updatedAt: Date.now()}),
+    )
+    await db.workouts.put(plain)
 }
 
 export async function listWorkouts(): Promise<Workout[]> {
